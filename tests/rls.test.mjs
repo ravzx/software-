@@ -82,3 +82,28 @@ test("anônimo não lê nada", async () => {
   const { data } = await c.from("leads").select("id");
   assert.ok(!data || data.length === 0);
 });
+
+test("caller não reserva consulta do Google nem importa leads", async () => {
+  const r1 = await jon.c.rpc("reservar_consulta_google");
+  assert.ok(r1.error, "reservar deveria falhar");
+  const r2 = await jon.c.rpc("importar_leads", { p_leads: [{ place_id: "x-caller", nome: "x" }] });
+  assert.ok(r2.error, "importar deveria falhar");
+  const { data } = await admin.from("leads").select("id").eq("place_id", "x-caller");
+  assert.equal(data.length, 0);
+});
+
+test("importação pula duplicado por telefone e telefone bloqueado", async () => {
+  await admin.from("do_not_call").upsert({ telefone_e164: "+5571999990002" });
+  const { data, error } = await ravy.c.rpc("importar_leads", {
+    p_leads: [
+      { place_id: "teste-imp-1", nome: "A", telefone_e164: "+5571999990001", business_status: "OPERATIONAL" },
+      { place_id: "teste-imp-2", nome: "B", telefone_e164: "+5571999990001", business_status: "OPERATIONAL" },
+      { place_id: "teste-imp-3", nome: "C", telefone_e164: "+5571999990002", business_status: "OPERATIONAL" },
+      { place_id: "teste-imp-4", nome: "D", business_status: "CLOSED_PERMANENTLY" },
+    ],
+  });
+  await admin.from("leads").delete().like("place_id", "teste-imp-%");
+  await admin.from("do_not_call").delete().eq("telefone_e164", "+5571999990002");
+  assert.ifError(error);
+  assert.deepEqual(data, { inseridos: 1, duplicados: 1, bloqueados: 1 });
+});

@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
-import { Cabecalho, EmBreve } from "@/components/cabecalho";
+import { getSettings } from "@/lib/settings";
+import { Cabecalho } from "@/components/cabecalho";
+import { FormConfig } from "./form";
 
 export const metadata: Metadata = { title: "Configurações" };
 
-export default async function Pagina() {
+export default async function ConfigPage() {
   await requireAdmin();
+  const s = await getSettings();
   return (
     <>
-      <Cabecalho titulo="Configurações" sub="Metas, pesos, comissões, limite do Google, mensagens e roteiro." />
-      <EmBreve etapa={2} itens={["Pesos da pontuação e limite de consultas (etapa 2)", "Agenda e modelos de mensagem (etapa 4)", "Roteiro, objeções, metas e comissões (etapa 5)", ]} />
+      <Cabecalho titulo="Configurações" sub="Pontuação, custo do Google, presets de busca, metas e comissões." />
+      <FormConfig s={s} />
     </>
   );
 }

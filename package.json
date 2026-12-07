@@ -12,7 +12,8 @@
     "db:reset": "supabase db reset",
     "icones": "node scripts/gerar-icones.cjs",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:rls": "node --env-file=.env.local --test tests/rls.test.mjs"
+    "test:rls": "node --env-file=.env.local --test tests/rls.test.mjs",
+    "test": "node --test tests/*.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

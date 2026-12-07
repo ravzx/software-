@@ -1,15 +1,28 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
-import { Cabecalho, EmBreve } from "@/components/cabecalho";
+import { createClient } from "@/lib/supabase/server";
+import { getSettings } from "@/lib/settings";
+import { Cabecalho } from "@/components/cabecalho";
+import { Busca } from "./busca";
 
 export const metadata: Metadata = { title: "Buscar leads" };
 
-export default async function Pagina() {
+export default async function BuscaPage() {
   await requireAdmin();
+  const supabase = await createClient();
+  const [settings, { data: uso }] = await Promise.all([
+    getSettings(),
+    supabase.rpc("uso_google").single<{ usadas: number; limite: number }>(),
+  ]);
   return (
     <>
-      <Cabecalho titulo="Buscar leads" sub="Google Places com controle de custo." />
-      <EmBreve etapa={2} itens={["Palavra-chave, cidade/UF e 1 a 3 páginas", "Prévia com qualificação antes de importar", "Contador X de Y consultas no mês, com bloqueio no limite", ]} />
+      <Cabecalho titulo="Buscar leads" sub="Google Maps → prévia com qualificação → importar." />
+      <Busca
+        nichos={settings.nichos}
+        cidades={settings.cidades}
+        usoInicial={{ usadas: uso?.usadas ?? 0, limite: uso?.limite ?? settings.limite_consultas_google }}
+        minimoQualificado={settings.pontuacao_minima_qualificado}
+      />
     </>
   );
 }
