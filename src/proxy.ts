@@ -1,9 +1,19 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { supabaseConfigurado } from "@/lib/config";
 
 const PUBLIC_PATHS = ["/login"];
 
 export async function proxy(request: NextRequest) {
+  // Sem Supabase configurado (ex.: primeiro deploy): mostra a tela de configuração.
+  if (!supabaseConfigurado()) {
+    if (request.nextUrl.pathname === "/configurar") return NextResponse.next();
+    const url = request.nextUrl.clone();
+    url.pathname = "/configurar";
+    url.search = "";
+    return NextResponse.rewrite(url);
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

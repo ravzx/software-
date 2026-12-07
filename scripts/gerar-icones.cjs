@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 // Gera os PNGs do PWA a partir de public/icons/icon.svg (usa o Chromium do Playwright).
 const { chromium } = require("playwright");
 const { readFileSync } = require("node:fs");
